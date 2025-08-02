@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kanban Cards App - Versão Melhorada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .header {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  
+  display: flex; /* Habilita o Flexbox para alinhar os itens horizontalmente */
+  flex-wrap: wrap; /* Permite que os itens quebrem a linha em telas menores */
+  justify-content: space-between; /* Distribui os itens para as laterais e centro */
+  align-items: center; /* Centraliza os itens verticalmente */
+}
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 15px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .search-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 10px 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 25px;
+      font-size: 14px;
+      min-width: 200px;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border: 2px solid #e1e5e9;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .stat-item {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      max-width: 700px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 10px;
+      border: 2px solid #e1e5e9;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #4b5563;
+    }
+
+    #boardContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 100px;
+    }
+
+    .column {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      max-height: 70vh;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .column:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .column h3 {
+      padding: 15px;
+      margin: 0;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .column:nth-child(1) h3 { background: linear-gradient(45deg, #ff6b6b, #ee5a52); }
+    .column:nth-child(2) h3 { background: linear-gradient(45deg, #4ecdc4, #44a08d); }
+    .column:nth-child(3) h3 { background: linear-gradient(45deg, #45b7d1, #96c93d); }
+    .column:nth-child(4) h3 { background: linear-gradient(45deg, #f093fb, #f5576c); }
+
+    .column-counter {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .column-content {
+      padding: 15px;
+      flex-grow: 1;
+      overflow-y: auto;
+      min-height: 100px;
+      transition: all 0.3s ease;
+    }
+
+    .column-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .column-content::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    .column-content::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+
+    .column-content.drag-over {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      border: 2px dashed #667eea;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+      cursor: grab;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 4px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .card.dragging {
+      opacity: 0.8;
+      transform: rotate(5deg) scale(1.05);
+      z-index: 1000;
+    }
+
+    .card.blocked {
+      border-left-color: #ef4444;
+      opacity: 0.8;
+    }
+
+    .card.drag-over-card {
+      border-top: 3px solid #667eea;
+      border-bottom: 3px solid #667eea;
+      margin-top: 15px;
+      margin-bottom: 15px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.3;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .card-controls {
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover .card-controls {
+      opacity: 1;
+    }
+
+    .card-controls button {
+      cursor: pointer;
+      border: none;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-controls button:hover {
+      background: rgba(255, 255, 255, 1);
+      transform: scale(1.1);
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-tag {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .card .content {
+      display: none;
+      animation: slideDown 0.3s ease;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .card.expanded .content {
+      display: block;
+    }
+
+    .card .content p {
+      margin: 5px 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #4b5563;
+    }
+
+    .card .content p strong {
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        max-height: 0;
+      }
+      to {
+        opacity: 1;
+        max-height: 500px;
+      }
+    }
+
+    .empty-column {
+      text-align: center;
+      color: #9ca3af;
+      font-style: italic;
+      padding: 40px 20px;
+      border: 2px dashed #e5e7eb;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px;
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .export-import {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+      transform: translateY(-1px);
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      z-index: 2000;
+      animation: slideInRight 0.3s ease;
+    }
+
+    .notification.error {
+      background: #ef4444;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .drop-indicator {
+      height: 2px;
+      background: #667eea;
+      margin: 4px 0;
+      border-radius: 1px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .drop-indicator.active {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .header-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-container {
+        flex-direction: column;
+      }
+
+      .search-input {
+        min-width: auto;
+      }
+
+      #boardContainer {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-controls">
+      <button type="button" id="toggleFormBtn" class="btn-primary">➕ Novo Card</button>
+      
+      <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar cards...">
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat-item">Total: <span id="totalCards">0</span></div>
+      <div class="stat-item">Em Aberto: <span id="openCards">0</span></div>
+      <div class="stat-item">Em Andamento: <span id="progressCards">0</span></div>
+      <div class="stat-item">Concluído: <span id="doneCards">0</span></div>
+      <div class="stat-item">Aguardando: <span id="waitingCards">0</span></div>
+    </div>
+
+    <div class="export-import">
+      <button id="exportBtn" class="btn-secondary">📥 Exportar Dados</button>
+      <input type="file" id="importInput" accept=".json" style="display: none">
+      <button id="importBtn" class="btn-secondary">📤 Importar Dados</button>
+      <button id="clearAllBtn" class="btn-secondary">🗑️ Limpar Tudo</button>
+    </div>
+  </div>
+
+  <div id="cardFormContainer" class="hidden">
+    <div class="form-container">
+      <h3 id="formTitle">Novo Card</h3>
+      <form id="cardForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="titulo">Cliente *</label>
+            <input type="text" id="titulo" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="cor">Cor do Card *</label>
+            <select id="cor" required>
+              <option value="#90ee90">Verde</option>
+              <option value="#ffcc99">Laranja</option>
+              <option value="#add8e6">Azul</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gerente">GP</label>
+            <input type="text" id="gerente">
+          </div>
+
+          <div class="form-group">
+            <label for="integracao">Tipo de Integração</label>
+            <input type="text" id="integracao">
+          </div>
+
+          <div class="form-group">
+            <label for="tele">Telelaudo?</label>
+            <input type="text" id="tele">
+          </div>
+
+          <div class="form-group">
+            <label for="instalacao">Instalação Local ou Cloud?</label>
+            <input type="text" id="instalacao">
+          </div>
+
+          <div class="form-group">
+            <label for="responsavelCadastros">Responsável pelos Cadastros</label>
+            <input type="text" id="responsavelCadastros">
+          </div>
+
+          <div class="form-group">
+            <label for="modalidades">Modalidades</label>
+            <input type="text" id="modalidades">
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="importacao">Importação</label>
+            <input type="text" id="importacao">
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="observacoes">Observações</label>
+            <textarea id="observacoes"></textarea>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">Cadastrar</button>
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="boardContainer"></div>
+
+  <div class="footer">
+    <div>Kanban App Melhorado - Desenvolvido por Antonio Furtado - 2025</div>
+    <div style="margin-top: 5px; font-size: 11px;">
+      ✨ Funcionalidades: Drag & Drop Vertical/Horizontal, Persistência Local, Busca, Filtros, Exportar/Importar, Estatísticas
+    </div>
+  </div>
+
+  <script>
+    // Configurações e variáveis globais
+    const nomesColunas = ["Em Aberto", "Em Andamento", "Concluído", "Aguardando"];
+    
+    const camposExtrasConfig = [
+      { id: "gerente", label: "GP:" },
+      { id: "integracao", label: "Tipo de Integração:" },
+      { id: "tele", label: "Telelaudo?:" },
+      { id: "importacao", label: "Importação:" },
+      { id: "instalacao", label: "Instalação:" },
+      { id: "responsavelCadastros", label: "Responsável:" },
+      { id: "modalidades", label: "Modalidades:" },
+      { id: "observacoes", label: "Observações:" },
+    ];
+
+    // Elementos DOM
+    const toggleFormBtn = document.getElementById("toggleFormBtn");
+    const cardFormContainer = document.getElementById("cardFormContainer");
+    const form = document.getElementById("cardForm");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const boardContainer = document.getElementById("boardContainer");
+    const searchInput = document.getElementById("searchInput");
+
+    // Dados
+    let cards = [];
+    let editingIndex = -1;
+    let draggedElement = null;
+    let draggedIndex = -1;
+
+    // Carregar dados do localStorage
+    function carregarDados() {
+      try {
+        const saved = localStorage.getItem("kanban_cards");
+        if (saved) {
+          cards = JSON.parse(saved);
+          // Garantir que todos os cards tenham ordem
+          cards.forEach((card, index) => {
+            if (typeof card.ordem !== 'number') {
+              card.ordem = index;
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Erro ao carregar dados:", error);
+        cards = [];
+      }
+    }
+
+    // Salvar dados no localStorage
+    function salvarCards() {
+      try {
+        localStorage.setItem("kanban_cards", JSON.stringify(cards));
+        updateStats();
+      } catch (error) {
+        console.error("Erro ao salvar dados:", error);
+        showNotification("Erro ao salvar dados!", true);
+      }
+    }
+
+    // Mostrar notificação
+    function showNotification(message, isError = false) {
+      const notification = document.createElement("div");
+      notification.className = `notification ${isError ? 'error' : ''}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    // Gerar ID único
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    // Reordenar cards na mesma coluna
+    function reordenarCards(colunaIndex, draggedCardIndex, targetCardIndex) {
+      const cardsNaColuna = cards.filter(card => card.coluna === colunaIndex);
+      const outrosCards = cards.filter(card => card.coluna !== colunaIndex);
+      
+      const draggedCard = cardsNaColuna.find((_, index) => index === draggedCardIndex);
+      if (!draggedCard) return;
+
+      // Remove o card arrastado
+      cardsNaColuna.splice(draggedCardIndex, 1);
+      
+      // Insere na nova posição
+      if (targetCardIndex > draggedCardIndex) {
+        cardsNaColuna.splice(targetCardIndex - 1, 0, draggedCard);
+      } else {
+        cardsNaColuna.splice(targetCardIndex, 0, draggedCard);
+      }
+
+      // Atualiza a ordem dos cards
+      cardsNaColuna.forEach((card, index) => {
+        card.ordem = index;
+      });
+
+      // Reconstrói o array de cards
+      cards = [...outrosCards, ...cardsNaColuna].sort((a, b) => {
+        if (a.coluna !== b.coluna) return a.coluna - b.coluna;
+        return a.ordem - b.ordem;
+      });
+    }
+
+    // Criar quadro Kanban
+    function gerarQuadroKanban() {
+      boardContainer.innerHTML = "";
+      
+      nomesColunas.forEach((nomeColuna, colunaIndex) => {
+        const coluna = document.createElement("div");
+        coluna.className = "column";
+        coluna.dataset.index = colunaIndex;
+
+        const titulo = document.createElement("h3");
+        titulo.innerHTML = `${nomeColuna} <span class="column-counter" id="counter-${colunaIndex}">0</span>`;
+        coluna.appendChild(titulo);
+
+        const colunaContent = document.createElement("div");
+        colunaContent.className = "column-content";
+        colunaContent.dataset.columnIndex = colunaIndex;
+        coluna.appendChild(colunaContent);
+
+        // Event listeners para drag and drop
+        colunaContent.addEventListener("dragover", handleDragOver);
+        colunaContent.addEventListener("dragleave", handleDragLeave);
+        colunaContent.addEventListener("drop", handleDrop);
+
+        boardContainer.appendChild(coluna);
+      });
+    }
+
+    // Criar card visual
+    function criarCardVisual(card, originalIndex) {
+      const cardEl = document.createElement("div");
+      cardEl.className = `card ${card.bloqueado ? 'blocked' : ''}`;
+      cardEl.style.backgroundColor = card.cor;
+      cardEl.setAttribute("draggable", !card.bloqueado);
+      cardEl.dataset.index = originalIndex;
+      cardEl.dataset.id = card.id;
+      cardEl.dataset.coluna = card.coluna;
+
+      // Eventos de drag
+      cardEl.addEventListener("dragstart", handleDragStart);
+      cardEl.addEventListener("dragend", handleDragEnd);
+      cardEl.addEventListener("dragenter", handleCardDragEnter);
+      cardEl.addEventListener("dragleave", handleCardDragLeave);
+
+      // Header do card
+      const cardHeader = document.createElement("div");
+      cardHeader.className = "card-header";
+
+      const titulo = document.createElement("h2");
+      titulo.textContent = card.titulo;
+
+      const controles = document.createElement("div");
+      controles.className = "card-controls";
+
+      // Botão de bloquear/desbloquear
+      const btnBloquear = document.createElement("button");
+      btnBloquear.title = card.bloqueado ? "Destravar card" : "Travar card";
+      btnBloquear.textContent = card.bloqueado ? "🔒" : "🔓";
+      btnBloquear.addEventListener("click", (e) => {
+        e.stopPropagation();
+        card.bloqueado = !card.bloqueado;
+        salvarCards();
+        renderizarCards();
+        showNotification(`Card ${card.bloqueado ? 'travado' : 'destravado'} com sucesso!`);
+      });
+
+      // Botão de editar
+      const btnEditar = document.createElement("button");
+      btnEditar.innerHTML = "✏️";
+      btnEditar.title = "Editar";
+      btnEditar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editarCard(originalIndex);
+      });
+
+      // Botão de excluir
+      const btnExcluir = document.createElement("button");
+      btnExcluir.innerHTML = "🗑️";
+      btnExcluir.title = "Excluir";
+      btnExcluir.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (confirm(`Tem certeza que deseja excluir o card "${card.titulo}"?`)) {
+          cards.splice(originalIndex, 1);
+          salvarCards();
+          renderizarCards();
+          showNotification("Card excluído com sucesso!");
+        }
+      });
+
+      controles.appendChild(btnBloquear);
+      controles.appendChild(btnEditar);
+      controles.appendChild(btnExcluir);
+
+      cardHeader.appendChild(titulo);
+      cardHeader.appendChild(controles);
+      cardEl.appendChild(cardHeader);
+
+      // Meta informações (tags)
+      const cardMeta = document.createElement("div");
+      cardMeta.className = "card-meta";
+      
+      if (card.gerente) {
+        const tag = document.createElement("span");
+        tag.className = "card-tag";
+        tag.textContent = `GP: ${card.gerente}`;
+        cardMeta.appendChild(tag);
+      }
+
+      if (card.integracao) {
+        const tag = document.createElement("span");
+        tag.className = "card-tag";
+        tag.textContent = card.integracao;
+        cardMeta.appendChild(tag);
+      }
+
+      cardEl.appendChild(cardMeta);
+
+      // Conteúdo expandível
+      const content = document.createElement("div");
+      content.className = "content";
+
+      if (card.descricao) {
+        const desc = document.createElement("p");
+        desc.innerHTML = `<strong>Descrição:</strong> ${card.descricao}`;
+        content.appendChild(desc);
+      }
+
+      camposExtrasConfig.forEach(campo => {
+        const valor = card[campo.id];
+        if (valor && campo.id !== 'gerente' && campo.id !== 'integracao') {
+          const p = document.createElement("p");
+          p.innerHTML = `<strong>${campo.label}</strong> ${valor}`;
+          content.appendChild(p);
+        }
+      });
+
+      cardEl.appendChild(content);
+
+      // Click para expandir/recolher
+      cardEl.addEventListener("click", (e) => {
+        if (!e.target.closest('.card-controls')) {
+          cardEl.classList.toggle("expanded");
+        }
+      });
+
+      return cardEl;
+    }
+
+    // Funções de drag and drop aprimoradas
+    function handleDragStart(e) {
+      if (e.target.classList.contains('blocked')) {
+        e.preventDefault();
+        return;
+      }
+      
+      draggedElement = e.target;
+      draggedIndex = parseInt(e.target.dataset.index);
+      
+      e.target.classList.add("dragging");
+      e.dataTransfer.setData("text/plain", e.target.dataset.index);
+      e.dataTransfer.effectAllowed = "move";
+    }
+
+    function handleDragEnd(e) {
+      e.target.classList.remove("dragging");
+      
+      // Remover todos os indicadores visuais
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('drag-over-card');
+      });
+      document.querySelectorAll('.drop-indicator').forEach(indicator => {
+        indicator.remove();
+      });
+      
+      draggedElement = null;
+      draggedIndex = -1;
+    }
+
+    function handleCardDragEnter(e) {
+      e.preventDefault();
+      
+      if (!draggedElement || e.target === draggedElement) return;
+      
+      const targetCard = e.target.closest('.card');
+      if (!targetCard) return;
+      
+      const targetColuna = parseInt(targetCard.dataset.coluna);
+      const draggedColuna = parseInt(draggedElement.dataset.coluna);
+      
+      // Se estiver na mesma coluna, mostrar indicador de reordenação
+      if (targetColuna === draggedColuna) {
+        targetCard.classList.add('drag-over-card');
+      }
+    }
+
+    function handleCardDragLeave(e) {
+      const targetCard = e.target.closest('.card');
+      if (targetCard) {
+        targetCard.classList.remove('drag-over-card');
+      }
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      
+      const colunaContent = e.currentTarget;
+      colunaContent.classList.add("drag-over");
+      
+      // Se não há elemento sendo arrastado, sair
+      if (!draggedElement) return;
+      
+      const afterElement = getDragAfterElement(colunaContent, e.clientY);
+      const draggedColuna = parseInt(draggedElement.dataset.coluna);
+      const targetColuna = parseInt(colunaContent.dataset.columnIndex);
+      
+      // Se estiver na mesma coluna, mostrar onde vai inserir
+      if (draggedColuna === targetColuna) {
+        // Remover indicadores existentes nesta coluna
+        colunaContent.querySelectorAll('.drop-indicator').forEach(indicator => {
+          indicator.remove();
+        });
+        
+        const indicator = document.createElement('div');
+        indicator.className = 'drop-indicator active';
+        
+        if (afterElement == null) {
+          colunaContent.appendChild(indicator);
+        } else {
+          colunaContent.insertBefore(indicator, afterElement);
+        }
+      }
+    }
+
+    function handleDragLeave(e) {
+      const colunaContent = e.currentTarget;
+      
+      // Verificar se realmente saiu da coluna
+      const rect = colunaContent.getBoundingClientRect();
+      const x = e.clientX;
+      const y = e.clientY;
+      
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+        colunaContent.classList.remove("drag-over");
+        
+        // Remover indicadores desta coluna
+        colunaContent.querySelectorAll('.drop-indicator').forEach(indicator => {
+          indicator.remove();
+        });
+      }
+    }
+
+    function getDragAfterElement(container, y) {
+      const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+      
+      return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        
+        if (offset < 0 && offset > closest.offset) {
+          return { offset: offset, element: child };
+        } else {
+          return closest;
+        }
+      }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const colunaContent = e.currentTarget;
+      colunaContent.classList.remove("drag-over");
+      
+      // Remover todos os indicadores
+      document.querySelectorAll('.drop-indicator').forEach(indicator => {
+        indicator.remove();
+      });
+      
+      const dragIndex = parseInt(e.dataTransfer.getData("text/plain"));
+      const newColumnIndex = parseInt(colunaContent.dataset.columnIndex);
+      
+      if (isNaN(dragIndex) || dragIndex < 0 || dragIndex >= cards.length) return;
+
+      const card = cards[dragIndex];
+      if (card.bloqueado) return;
+
+      const oldColumnIndex = card.coluna;
+      
+      // Se mudou de coluna
+      if (oldColumnIndex !== newColumnIndex) {
+        card.coluna = newColumnIndex;
+        card.dataMovimento = new Date().toISOString();
+        
+        // Reordenar na nova coluna (colocar no final)
+        const cardsNaNovaColuna = cards.filter(c => c.coluna === newColumnIndex && c !== card);
+        card.ordem = cardsNaNovaColuna.length;
+        
+        showNotification(`Card movido para "${nomesColunas[newColumnIndex]}"!`);
+      } else {
+        // Mesmo coluna - reordenar
+        const afterElement = getDragAfterElement(colunaContent, e.clientY);
+        const cardsNaColuna = cards.filter(c => c.coluna === newColumnIndex);
+        const cardAtualIndex = cardsNaColuna.findIndex(c => c.id === card.id);
+        
+        let newPosition;
+        if (afterElement == null) {
+          // Inserir no final
+          newPosition = cardsNaColuna.length - 1;
+        } else {
+          // Inserir antes do elemento
+          const afterCardId = afterElement.dataset.id;
+          const afterCardIndex = cardsNaColuna.findIndex(c => c.id === afterCardId);
+          newPosition = afterCardIndex;
+          
+          // Se movendo para baixo, ajustar posição
+          if (cardAtualIndex < afterCardIndex) {
+            newPosition = afterCardIndex - 1;
+          }
+        }
+        
+        // Reordenar apenas se mudou de posição
+        if (cardAtualIndex !== newPosition) {
+          reordenarCards(newColumnIndex, cardAtualIndex, newPosition);
+          showNotification("Card reordenado!");
+        }
+      }
+
+      salvarCards();
+      renderizarCards();
+    }
+
+    // Renderizar cards
+    function renderizarCards() {
+      gerarQuadroKanban();
+
+      // Garantir que todos os cards tenham propriedades necessárias
+      cards.forEach((card, index) => {
+        if (typeof card.coluna !== "number") card.coluna = 0;
+        if (!card.id) card.id = generateId();
+        if (!card.dataCriacao) card.dataCriacao = new Date().toISOString();
+        if (typeof card.ordem !== "number") card.ordem = index;
+      });
+
+      // Ordenar cards por coluna e ordem
+      cards.sort((a, b) => {
+        if (a.coluna !== b.coluna) return a.coluna - b.coluna;
+        return a.ordem - b.ordem;
+      });
+
+      // Filtrar cards
+const searchTerm = searchInput.value.toLowerCase();
+
+const filteredCards = cards.filter(card => {
+  if (!searchTerm) {
+    return true; // Se a busca estiver vazia, mostre todos os cards
+  }
+
+  // Combine todos os valores do card em uma única string para buscar
+  const cardContent = Object.values(card).join(' ').toLowerCase();
+
+  // Verifique se o termo de busca está em qualquer lugar do conteúdo do card
+  return cardContent.includes(searchTerm);
+});
+
+      // Contar cards por coluna
+      const counters = [0, 0, 0, 0];
+      
+      filteredCards.forEach((card) => {
+        const originalIndex = cards.indexOf(card);
+        const cardEl = criarCardVisual(card, originalIndex);
+        const coluna = document.querySelector(`[data-column-index="${card.coluna}"]`);
+        if (coluna) {
+          coluna.appendChild(cardEl);
+          counters[card.coluna]++;
+        }
+      });
+
+      // Atualizar contadores nas colunas
+      counters.forEach((count, index) => {
+        const counter = document.getElementById(`counter-${index}`);
+        if (counter) counter.textContent = count;
+      });
+
+      // Adicionar mensagem para colunas vazias
+      document.querySelectorAll('.column-content').forEach((coluna, index) => {
+        if (coluna.children.length === 0) {
+          const emptyMsg = document.createElement("div");
+          emptyMsg.className = "empty-column";
+          emptyMsg.textContent = "Nenhum card nesta coluna";
+          coluna.appendChild(emptyMsg);
+        }
+      });
+    }
+
+    // Atualizar estatísticas
+    function updateStats() {
+      const stats = {
+        total: cards.length,
+        open: cards.filter(c => c.coluna === 0).length,
+        progress: cards.filter(c => c.coluna === 1).length,
+        done: cards.filter(c => c.coluna === 2).length,
+        waiting: cards.filter(c => c.coluna === 3).length
+      };
+
+      document.getElementById('totalCards').textContent = stats.total;
+      document.getElementById('openCards').textContent = stats.open;
+      document.getElementById('progressCards').textContent = stats.progress;
+      document.getElementById('doneCards').textContent = stats.done;
+      document.getElementById('waitingCards').textContent = stats.waiting;
+    }
+
+    // Event listeners para filtros
+    searchInput.addEventListener('input', renderizarCards);
+
+    // Editar card
+    function editarCard(index) {
+      const card = cards[index];
+      editingIndex = index;
+
+      // Preencher formulário
+      document.getElementById("titulo").value = card.titulo;
+      document.getElementById("descricao").value = card.descricao || "";
+      document.getElementById("cor").value = card.cor;
+
+      camposExtrasConfig.forEach(campo => {
+        const element = document.getElementById(campo.id);
+        if (element) {
+          element.value = card[campo.id] || "";
+        }
+      });
+
+      // Atualizar interface do formulário
+      formTitle.textContent = "Editar Card";
+      submitBtn.textContent = "Atualizar";
+      cardFormContainer.classList.remove("hidden");
+      toggleFormBtn.textContent = "➖ Ocultar Formulário";
+
+      // Scroll para o formulário
+      cardFormContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Event listener para submit do formulário
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      console.log("Formulário submetido!");
+      
+      // Validação básica
+      const titulo = document.getElementById("titulo").value.trim();
+      if (!titulo) {
+        showNotification("Por favor, preencha o campo Cliente!", true);
+        return;
+      }
+
+      const cardData = {
+        titulo: titulo,
+        descricao: document.getElementById("descricao").value.trim(),
+        cor: document.getElementById("cor").value,
+        coluna: editingIndex >= 0 ? cards[editingIndex].coluna : 0,
+        bloqueado: editingIndex >= 0 ? cards[editingIndex].bloqueado : false,
+        dataCriacao: editingIndex >= 0 ? cards[editingIndex].dataCriacao : new Date().toISOString(),
+        dataMovimento: new Date().toISOString(),
+        id: editingIndex >= 0 ? cards[editingIndex].id : generateId(),
+        ordem: editingIndex >= 0 ? cards[editingIndex].ordem : cards.filter(c => c.coluna === 0).length
+      };
+
+      // Adicionar campos extras
+      camposExtrasConfig.forEach(campo => {
+        const element = document.getElementById(campo.id);
+        if (element) {
+          cardData[campo.id] = element.value.trim();
+        }
+      });
+
+      console.log("Dados do card:", cardData);
+
+      if (editingIndex >= 0) {
+        // Atualizando card existente
+        cards[editingIndex] = cardData;
+        showNotification("Card atualizado com sucesso!");
+        editingIndex = -1;
+      } else {
+        // Criando novo card
+        cards.push(cardData);
+        showNotification("Card criado com sucesso!");
+      }
+
+      console.log("Total de cards:", cards.length);
+
+      salvarCards();
+      renderizarCards();
+
+      // Reset do formulário
+      form.reset();
+      cardFormContainer.classList.add("hidden");
+      toggleFormBtn.textContent = "➕ Novo Card";
+      formTitle.textContent = "Novo Card";
+      submitBtn.textContent = "Cadastrar";
+    });
+
+    // Controles do formulário
+    toggleFormBtn.addEventListener("click", function() {
+      const isHidden = cardFormContainer.classList.contains("hidden");
+      
+      console.log("Botão novo card clicado! Form está hidden:", isHidden);
+      
+      if (isHidden) {
+        cardFormContainer.classList.remove("hidden");
+        toggleFormBtn.textContent = "➖ Ocultar Formulário";
+        if (editingIndex < 0) {
+          form.reset();
+          formTitle.textContent = "Novo Card";
+          submitBtn.textContent = "Cadastrar";
+        }
+        cardFormContainer.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        cardFormContainer.classList.add("hidden");
+        toggleFormBtn.textContent = "➕ Novo Card";
+        form.reset();
+        editingIndex = -1;
+        formTitle.textContent = "Novo Card";
+        submitBtn.textContent = "Cadastrar";
+      }
+    });
+
+    cancelBtn.addEventListener("click", function() {
+      cardFormContainer.classList.add("hidden");
+      toggleFormBtn.textContent = "➕ Novo Card";
+      form.reset();
+      editingIndex = -1;
+      formTitle.textContent = "Novo Card";
+      submitBtn.textContent = "Cadastrar";
+    });
+
+    // Funções de exportar/importar
+    document.getElementById('exportBtn').addEventListener('click', function() {
+      const dataToExport = {
+        cards: cards,
+        exportDate: new Date().toISOString(),
+        version: "2.1"
+      };
+
+      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
+        type: 'application/json'
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kanban-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showNotification("Dados exportados com sucesso!");
+    });
+
+    document.getElementById('importBtn').addEventListener('click', function() {
+      document.getElementById('importInput').click();
+    });
+
+    document.getElementById('importInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          
+          if (data.cards && Array.isArray(data.cards)) {
+            if (confirm(`Importar ${data.cards.length} cards? Isso substituirá todos os dados atuais.`)) {
+              cards = data.cards.map((card, index) => ({
+                ...card,
+                id: card.id || generateId(),
+                dataCriacao: card.dataCriacao || new Date().toISOString(),
+                dataMovimento: card.dataMovimento || new Date().toISOString(),
+                ordem: typeof card.ordem === 'number' ? card.ordem : index
+              }));
+              
+              salvarCards();
+              renderizarCards();
+              showNotification("Dados importados com sucesso!");
+            }
+          } else {
+            throw new Error("Formato de arquivo inválido");
+          }
+        } catch (error) {
+          showNotification("Erro ao importar arquivo: " + error.message, true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', function() {
+      if (confirm("Tem certeza que deseja excluir TODOS os cards? Esta ação não pode ser desfeita.")) {
+        cards = [];
+        salvarCards();
+        renderizarCards();
+        showNotification("Todos os cards foram excluídos!");
+      }
+    });
+
+    // Atalhos de teclado
+    document.addEventListener('keydown', function(e) {
+      // Ctrl/Cmd + N para novo card
+      if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        if (cardFormContainer.classList.contains('hidden')) {
+          toggleFormBtn.click();
+        }
+      }
+      
+      // Escape para fechar formulário
+      if (e.key === 'Escape') {
+        if (!cardFormContainer.classList.contains('hidden')) {
+          cancelBtn.click();
+        }
+      }
+      
+      // Ctrl/Cmd + F para focar na busca
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Inicialização
+    function init() {
+      console.log("Inicializando aplicação...");
+      carregarDados();
+      updateStats();
+      renderizarCards();
+      
+      // Verificar se há cards para mostrar dica inicial
+      if (cards.length === 0) {
+        setTimeout(function() {
+          showNotification("👋 Bem-vindo! Clique em '➕ Novo Card' para começar.");
+        }, 1000);
+      }
+      
+      console.log("Aplicação inicializada com", cards.length, "cards");
+    }
+
+    // Executar inicialização quando a página carregar
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
